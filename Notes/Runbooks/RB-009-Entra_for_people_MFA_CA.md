@@ -176,7 +176,7 @@ In PIM → Microsoft Entra roles → Settings, I edited Global Administrator, Bi
 
 Then I converted admin-billing and sync-admin, adding an eligible assignment first and removing the active one second, and did the same for my own account last. sync-admin can be eligible because the Connect sync engine doesn't use it (the engine authenticates as its own app registration); it's only needed to run the Connect wizard. PIM won't let an account remove its own active admin role, so I removed my permanent Global Administrator assignment from the break-glass account. The break-glass account is the only permanent assignment left: it's the recovery path if PIM or MFA fails, so it can't depend on activation.
 
-![Eligible: my account, admin-billing and sync-admin](images/rb-009-pim-eligible.png)
+![Eligible: my account, admin-billing and sync-admin](images/rb-009-pim-roles-eligible.png)
 
 ![Active: only the break-glass account](images/rb-009-pim-active-breakglass.png)
 
@@ -184,7 +184,7 @@ After refreshing, my account had lost Global Administrator. I activated it from 
 
 ![Activating Global Administrator with a justification](images/rb-009-pim-activate.png)
 
-![Activated, ending 2 hours later](images/rb-009-pim-activated.png)
+![Activated, ending 2 hours later](images/rb-009-pim-ga-activated.png)
 
 PIM → My audit history records every step: the eligible assignments, the permanent assignments removed, and the activation request and completion. The two failed entries are my first attempt to remove my own active role, which PIM blocked.
 
