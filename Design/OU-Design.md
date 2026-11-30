@@ -23,21 +23,21 @@ chronos.lab
 
 ## Distinguished names
 
-| OU                            | Distinguished name                                          |
-| ----------------------------- | ----------------------------------------------------------- |
-| Chronos                       | `OU=Chronos,DC=chronos,DC=lab`                              |
-| Users                         | `OU=Users,OU=Chronos,DC=chronos,DC=lab`                     |
-| Finance                       | `OU=Finance,OU=Users,OU=Chronos,DC=chronos,DC=lab`          |
-| Sales                         | `OU=Sales,OU=Users,OU=Chronos,DC=chronos,DC=lab`            |
-| IT                            | `OU=IT,OU=Users,OU=Chronos,DC=chronos,DC=lab`               |
-| Computers                     | `OU=Computers,OU=Chronos,DC=chronos,DC=lab`                 |
-| Staging                       | `OU=Staging,OU=Computers,OU=Chronos,DC=chronos,DC=lab`      |
-| Workstations                  | `OU=Workstations,OU=Computers,OU=Chronos,DC=chronos,DC=lab` |
-| Groups                        | `OU=Groups,OU=Chronos,DC=chronos,DC=lab`                    |
-| Transition                    | `OU=Transition,OU=Groups,OU=Chronos,DC=chronos,DC=lab`      |
-| Service Accounts              | `OU=Service Accounts,OU=Chronos,DC=chronos,DC=lab`          |
-| Leavers                       | `OU=Leavers,OU=Chronos,DC=chronos,DC=lab`                   |
-| Domain Controllers (built-in) | `OU=Domain Controllers,DC=chronos,DC=lab`                   |
+| OU                            | Distinguished name                                                           |
+| ----------------------------- | ---------------------------------------------------------------------------- |
+| Chronos                       | `OU=Chronos,DC=chronos,DC=lab`                                               |
+| Users                         | `OU=Users,OU=Chronos,DC=chronos,DC=lab`                                      |
+| Finance                       | `OU=Finance,OU=Users,OU=Chronos,DC=chronos,DC=lab`                           |
+| Sales                         | `OU=Sales,OU=Users,OU=Chronos,DC=chronos,DC=lab` |
+| IT                            | `OU=IT,OU=Users,OU=Chronos,DC=chronos,DC=lab`                                |
+| Computers                     | `OU=Computers,OU=Chronos,DC=chronos,DC=lab`                                  |
+| Staging                       | `OU=Staging,OU=Computers,OU=Chronos,DC=chronos,DC=lab`                       |
+| Workstations                  | `OU=Workstations,OU=Computers,OU=Chronos,DC=chronos,DC=lab`                  |
+| Groups                        | `OU=Groups,OU=Chronos,DC=chronos,DC=lab`                                     |
+| Transition                    | `OU=Transition,OU=Groups,OU=Chronos,DC=chronos,DC=lab`                       |
+| Service Accounts              | `OU=Service Accounts,OU=Chronos,DC=chronos,DC=lab`                           |
+| Leavers                       | `OU=Leavers,OU=Chronos,DC=chronos,DC=lab`                                    |
+| Domain Controllers (built-in) | `OU=Domain Controllers,DC=chronos,DC=lab`                                    |
 
 ## Reasoning
 
