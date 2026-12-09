@@ -38,6 +38,7 @@ A hybrid IT support lab: on-premises Active Directory synced to a Microsoft Entr
 - [RB-007: Connect on-prem AD to Entra with Connect Sync](Notes/Runbooks/RB-007-Connecting_Entra_Connect_to_on-prem_AD.md)
 - [RB-008: Joiner, mover and leaver scripts with Entra session revocation](Notes/Runbooks/RB-008-Modifying_AD_users_through_scripts_and_pushing_to_Entra.md)
 - [RB-009: Break-glass, P2 licensing, Conditional Access, SSPR with writeback, PIM and Identity Protection](Notes/Runbooks/RB-009-Entra_for_people_MFA_CA.md)
+- [RB-010: Intune licensing, hybrid join, auto-enrollment, compliance, BitLocker and admin access from a compliant device](Notes/Runbooks/RB-010-Microsoft_intune_license_and_platform_setup_and_utilisation.md)
 
 ## Knowledge-base articles
 
