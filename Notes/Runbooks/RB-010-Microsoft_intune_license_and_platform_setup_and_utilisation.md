@@ -6,21 +6,43 @@ Business Premium licensing, Entra hybrid join for CL01, automatic MDM enrollment
 
 I activated the Business Premium trial from Microsoft 365 admin center → search → Business Premium → Activate.
 
+Recurring billing is off, so the trial expires on 1 Jan 2027 instead of converting to a paid subscription.
+
+![Business Premium trial: active, recurring billing off (URL and account redacted)](images/rb-010-business-premium-trial.png)
+
 Once the trial was active, I activated the Billing Administrator and License Administrator roles in PIM, then in Microsoft 365 admin center → Billing → Licenses assigned the licence to `LIC-EntraP2`. I confirmed the assignment in Entra admin center → Groups → `LIC-EntraP2` → Licenses.
+
+![LIC-EntraP2 licences: Microsoft 365 Business Premium and Entra ID P2 (account redacted)](images/rb-010-lic-entrap2-licences.png)
 
 ## Hybrid join for CL01
 
 With Hybrid Identity Administrator activated, I ran Entra Connect → **Configure device options** → **Configure Microsoft Entra hybrid join** → Windows 10 or later domain-joined devices, and configured the service connection point (SCP) for `chronos.lab` with the domain's enterprise admin credentials.
 
+![Entra Connect device options: Configure Microsoft Entra hybrid join](images/rb-010-hybrid-join-device-options.png)
+
+![SCP configuration for chronos.lab](images/rb-010-hybrid-join-scp.png)
+
+![Hybrid join configuration complete](images/rb-010-hybrid-join-complete.png)
+
 I rebooted CL01, then checked Entra → Devices for CL01's join type (Microsoft Entra hybrid joined) and its Registered value.
+
+![CL01 dsregcmd /status: AzureAdJoined YES, DomainJoined YES (device IDs redacted)](images/rb-010-cl01-dsregcmd-hybrid-joined.png)
+
+![Entra → Devices: CL01, Microsoft Entra hybrid joined (account redacted)](images/rb-010-cl01-entra-hybrid-joined.png)
 
 ## MDM user scope
 
 With Intune Administrator activated, I set Entra → Mobility → Microsoft Intune → **MDM user scope** to **Some**, with `LIC-EntraP2` as the group.
 
+![MDM user scope: Some, LIC-EntraP2 (account redacted)](images/rb-010-mdm-user-scope.png)
+
 ## Automatic enrollment by GPO
 
 On DC01, in Group Policy Management, I created a GPO linked to the Workstations OU and set Computer Configuration → Administrative Templates → Windows Components → MDM → **Enable automatic MDM enrollment using default Microsoft Entra credentials** to Enabled, with credential type **User Credential**.
+
+![GPO linked to the Workstations OU](images/rb-010-gpo-linked-workstations.png)
+
+![Enable automatic MDM enrollment: Enabled, User Credential](images/rb-010-gpo-auto-enrollment-user-credential.png)
 
 On CL01 I ran `gpupdate /force`, signed out and signed back in as user.01.
 
@@ -46,9 +68,19 @@ Enrollment was blocked by the "Require MFA for all users" policy (policy 1). The
 
 3. Confirm the result. Check that the enrollment task exists in Task Scheduler, and that Event Viewer → DeviceManagement-Enterprise-Diagnostics-Provider → **Enrollment** has event **75** (enrollment succeeded). Then sync from Settings → Accounts → Access work or school → the Default Directory connection → Info → Sync, and confirm that the device appears in the Intune admin center.
 
+![Task Scheduler: enrollment task created by the enrollment client](images/rb-010-cl01-enrollment-task.png)
+
+![Intune → Windows devices: CL01, managed by Intune, Corporate, Compliant (account redacted)](images/rb-010-cl01-intune-compliant.png)
+
 ## Compliance and BitLocker policies
 
 The `EnsureBitLockerProtection` configuration profile and the `Chronos_compliance_windows10andlater` compliance policy never reached the Entra-joined laptop. Repeated syncs didn't help, and neither did analysing `MDMDiagReport.html`. Both policies were assigned to `LIC-EntraP2`, a **user** group. The same two policies had reached CL01.
+
+![Compliance policy device health: BitLocker and Secure Boot required (account redacted)](images/rb-010-compliance-policy-device-health.png)
+
+![EnsureBitLockerProtection: every setting succeeded on CL01 (account redacted)](images/rb-010-bitlocker-profile-success.png)
+
+![Intune troubleshooting: both policies targeted by User (account redacted)](images/rb-010-troubleshoot-user-targeting.png)
 
 I created a dynamic **device** group, `DEV-Windows-Corporate`:
 
@@ -57,6 +89,8 @@ I created a dynamic **device** group, `DEV-Windows-Corporate`:
 ```
 
 I assigned both policies to it, alongside `LIC-EntraP2`. After that, both policies applied.
+
+![The laptop's Chronos compliance settings, all compliant after the device-group assignment (account redacted)](images/rb-010-laptop-compliance-after-device-group.png)
 
 The root cause isn't proven. Two things changed at once: the new device-group assignment, and roughly ten hours of elapsed time. So there are two candidate causes:
 - **User targeting:** the user-group assignment wasn't delivering to this device.
@@ -78,6 +112,10 @@ The laptop showed Fully Encrypted with Protection On, and two protectors: **TPM*
 ### PCR 0, 2, 4, 11 fallback
 
 The TPM protector's PCR validation profile was **0, 2, 4, 11**. CL01's is **7, 11**, which means it uses Secure Boot for integrity validation. On the laptop, the firmware's boot log was missing an entry Windows expects (event 815). So BitLocker couldn't bind to Secure Boot (PCR 7) and fell back to the legacy profile, which uses raw firmware measurements instead of Secure Boot's signature policy.
+
+![The laptop's BitLocker protectors: PCR validation profile 0, 2, 4, 11 (ID and recovery password redacted)](images/rb-010-laptop-pcr-0-2-4-11.png)
+
+![Event 815: BitLocker cannot use Secure Boot because the expected TCG log separator entry is missing](images/rb-010-laptop-event-815.png)
 
 The disk is still protected. The risk is that anything changing those measurements makes the laptop ask for its **48-digit recovery key** at the next boot: a BIOS update (PCR 0), a docking station or GPU option ROM (PCR 2), or a changed boot order or boot device (PCR 4).
 
@@ -116,6 +154,8 @@ On DESKTOP-QUDTJHQ:
    ```
 
    This gives `imran-admin` the right to RDP, but not local admin rights on the laptop.
+
+   ![Remote Desktop Users: AzureAD\\Imran'sAdminAccount added (UPN redacted)](images/rb-010-rdp-users-group.png)
 
 On the main laptop:
 1. `mstsc` → Show Options → Advanced → tick **Use a web account to sign in to the remote computer**.
