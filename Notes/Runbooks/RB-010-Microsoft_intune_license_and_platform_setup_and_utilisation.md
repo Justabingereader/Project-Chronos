@@ -237,6 +237,6 @@ I investigated the block from inside the RDP session:
 
 ## Known gaps
 
-- Every break-glass sign-in should raise an alert. Break-glass is excluded from every policy, so nothing else would notice it being used. There's no alert rule yet.
+- Every break-glass sign-in should raise an alert. Break-glass is excluded from every policy, so nothing else would notice it being used. There's no alert rule yet. The standard design is Entra sign-in logs → diagnostic setting → Log Analytics workspace → log search alert rule matching the break-glass **object ID** (a UPN can be renamed by an attacker with Global Admin) → action group. It needs an Azure subscription, which the lab doesn't have, so it was deferred on cost. A free alternative, a scheduled Graph script on DC01, was considered and dropped: it polls (delayed alerts) and fails silently if DC01 is down.
 - The laptop's BitLocker is bound to PCR 0, 2, 4, 11, so a BIOS update without suspending BitLocker will trigger recovery.
 - The root cause of the policy-targeting failure is unproven (user targeting vs propagation lag).
