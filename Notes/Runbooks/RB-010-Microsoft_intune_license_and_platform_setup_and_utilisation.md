@@ -93,6 +93,7 @@ I assigned both policies to it, alongside `LIC-EntraP2`. After that, both polici
 ![The laptop's Chronos compliance settings, all compliant after the device-group assignment (account redacted)](images/rb-010-laptop-compliance-after-device-group.png)
 
 The root cause isn't proven. Two things changed at once: the new device-group assignment, and roughly ten hours of elapsed time. So there are two candidate causes:
+
 - **User targeting:** the user-group assignment wasn't delivering to this device.
 - **Propagation lag:** managed.admin was a brand-new account, and user-targeted delivery for a new account can lag. user.01 had been in `LIC-EntraP2` for days before CL01 enrolled, so CL01 never hit that lag.
 
@@ -131,12 +132,12 @@ The compliance policy passed Secure Boot while BitLocker couldn't use it: "Secur
 
 With a managed, compliant device available, I created **Require compliant device for admin roles**:
 
-| Setting | Value |
-| --- | --- |
-| Users | The 9 admin directory roles (the same list as "Require MFA for admin roles"), excluding break-glass |
-| Target resources | All resources, excluding Microsoft Intune Enrollment |
-| Grant | Require device to be marked as compliant |
-| Starting state | Report-only, to measure the blast radius first |
+| Setting          | Value                                                                                               |
+| ---------------- | --------------------------------------------------------------------------------------------------- |
+| Users            | The 9 admin directory roles (the same list as "Require MFA for admin roles"), excluding break-glass |
+| Target resources | All resources, excluding Microsoft Intune Enrollment                                                |
+| Grant            | Require device to be marked as compliant                                                            |
+| Starting state   | Report-only, to measure the blast radius first                                                      |
 
 The policy targets **roles**, so it only applies to a sign-in while one of those roles is **active** in PIM. Admin roles on `imran-admin` are eligible, not permanent.
 
@@ -145,7 +146,9 @@ The policy targets **roles**, so it only applies to a sign-in while one of those
 The compliant laptop (DESKTOP-QUDTJHQ) isn't practical for continuous work, so admin work is done over RDP from the main laptop.
 
 On DESKTOP-QUDTJHQ:
+
 1. Settings → System → Remote Desktop → On.
+
 2. Add the admin account to Remote Desktop Users. The Settings "Add user" dialog can't resolve Entra accounts, because it only searches local accounts and on-prem AD. So use an elevated command prompt:
 
    ```
@@ -158,6 +161,7 @@ On DESKTOP-QUDTJHQ:
    ![Remote Desktop Users: AzureAD\\Imran'sAdminAccount added (UPN redacted)](images/rb-010-rdp-users-group.png)
 
 On the main laptop:
+
 1. `mstsc` → Show Options → Advanced → tick **Use a web account to sign in to the remote computer**.
 2. General → **Save As** `admin-jumpbox.rdp`. The setting is stored in the file as `enablerdsaadauth:i:1`, so it can't be forgotten on the next connection.
 3. Connect to DESKTOP-QUDTJHQ and sign in as `imran-admin`, which includes MFA.
@@ -174,12 +178,12 @@ The RDP sign-in comes from the main laptop. It has no device ID, it's neither co
 
 ## Verification in report-only
 
-| Test | Device | Role active | Report-only result | Why |
-| --- | --- | --- | --- | --- |
-| RDP connection | Main laptop | No | Not applied | User not matched; resource (Microsoft Remote Desktop) matched |
-| RDP connection | Main laptop | Yes | Failure | User and resource matched; device unknown, so the grant isn't satisfied |
-| Portal in Edge inside the RDP session | DESKTOP-QUDTJHQ | Yes | Success | Compliant, managed, Entra joined |
-| Break-glass in Chrome | Main laptop | Permanent GA | Not applied | Direct exclusion |
+| Test                                  | Device          | Role active  | Report-only result | Why                                                                     |
+| ------------------------------------- | --------------- | ------------ | ------------------ | ----------------------------------------------------------------------- |
+| RDP connection                        | Main laptop     | No           | Not applied        | User not matched; resource (Microsoft Remote Desktop) matched           |
+| RDP connection                        | Main laptop     | Yes          | Failure            | User and resource matched; device unknown, so the grant isn't satisfied |
+| Portal in Edge inside the RDP session | DESKTOP-QUDTJHQ | Yes          | Success            | Compliant, managed, Entra joined                                        |
+| Break-glass in Chrome                 | Main laptop     | Permanent GA | Not applied        | Direct exclusion                                                        |
 
 The policy covers the RDP connection itself, not just the portal:
 
@@ -209,6 +213,7 @@ Break-glass still works from an unmanaged device:
 4. Deactivate the role before disconnecting.
 
 If a role is still active when connecting, the RDP sign-in is blocked. Recovery, in order:
+
 1. Deactivate the role from an RDP session that's already open.
 2. Sign in at DESKTOP-QUDTJHQ itself and deactivate the role there.
 3. Wait for the activation to expire. Test roles were activated for 30 minutes.
@@ -240,3 +245,4 @@ I investigated the block from inside the RDP session:
 - Every break-glass sign-in should raise an alert. Break-glass is excluded from every policy, so nothing else would notice it being used. There's no alert rule yet. The standard design is Entra sign-in logs → diagnostic setting → Log Analytics workspace → log search alert rule matching the break-glass **object ID** (a UPN can be renamed by an attacker with Global Admin) → action group. It needs an Azure subscription, which the lab doesn't have, so it was deferred on cost. A free alternative, a scheduled Graph script on DC01, was considered and dropped: it polls (delayed alerts) and fails silently if DC01 is down.
 - The laptop's BitLocker is bound to PCR 0, 2, 4, 11, so a BIOS update without suspending BitLocker will trigger recovery.
 - The root cause of the policy-targeting failure is unproven (user targeting vs propagation lag).
+- RDP clipboard redirection is on for the jump box. I used it to move the Autopilot hash into the session ([RB-011](RB-011-Autopilot_enrollment.md)), but it also means files and text can move from the compliant admin device to the unmanaged main laptop. Turning it off in `admin-jumpbox.rdp` only changes the client. Enforcing it needs a policy on DESKTOP-QUDTJHQ itself.
