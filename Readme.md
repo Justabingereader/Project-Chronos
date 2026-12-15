@@ -8,10 +8,10 @@ A hybrid IT support lab: on-premises Active Directory synced to a Microsoft Entr
 | --- | --- |
 | Host | Windows 11, Hyper-V, Internal switch `Chronos-Lab` with NAT (gateway `10.20.0.254`) |
 | DC01 | Windows Server 2025: AD DS, DNS, DHCP, `10.20.0.1` |
-| CL01 | Windows 11 Enterprise: DHCP client, joined to `chronos.lab` |
+| CL01 | Windows 11 Enterprise: DHCP client, joined to `chronos.lab`, Microsoft Entra hybrid joined and enrolled in Intune by GPO |
 | OSTICKET01 | Ubuntu Server 24.04: Apache, MariaDB, PHP 8.4, osTicket v1.18.4, `10.20.0.5`, reachable at `osticket.chronos.lab` |
 | Domain | `chronos.lab` |
-| Entra tenant | Hybrid sync (Password Hash Sync) from `OU=Chronos`; Entra ID P2 trial; Conditional Access baseline (MFA for all users and admins, legacy authentication blocked); SSPR with password writeback; PIM (just-in-time admin roles); Identity Protection risk policies |
+| Entra tenant | Hybrid sync (Password Hash Sync) from `OU=Chronos`; Entra ID P2 trial; Conditional Access baseline (MFA for all users and admins, legacy authentication blocked); SSPR with password writeback; PIM (just-in-time admin roles); Identity Protection risk policies; Intune (Business Premium): compliance policy, BitLocker, compliant device required for admin roles, Autopilot user-driven Entra join, MFA required to register or join devices |
 
 - [IP plan and topology](Design/ip-plan-and-topology.md)
 - [OU design](Design/OU-Design.md)
@@ -23,8 +23,8 @@ A hybrid IT support lab: on-premises Active Directory synced to a Microsoft Entr
 | 0 | Local foundation: network, DC, DNS, DHCP, OUs, client, osTicket | Done |
 | 1 | Tenant, hybrid sync, joiner/mover/leaver | Done |
 | 2 | Entra for people: MFA, Conditional Access, SSPR, PIM, Identity Protection | Done |
-| 3 | Intune on a hybrid-joined VM and an Entra-joined laptop | In progress |
-| 4 | Microsoft 365 admin basics | Not started |
+| 3 | Intune on a hybrid-joined VM and an Entra-joined laptop | Done |
+| 4 | Microsoft 365 admin basics | In progress |
 | — | Blind fault drills | Run throughout |
 
 ## Runbooks
@@ -39,6 +39,7 @@ A hybrid IT support lab: on-premises Active Directory synced to a Microsoft Entr
 - [RB-008: Joiner, mover and leaver scripts with Entra session revocation](Notes/Runbooks/RB-008-Modifying_AD_users_through_scripts_and_pushing_to_Entra.md)
 - [RB-009: Break-glass, P2 licensing, Conditional Access, SSPR with writeback, PIM and Identity Protection](Notes/Runbooks/RB-009-Entra_for_people_MFA_CA.md)
 - [RB-010: Intune licensing, hybrid join, auto-enrollment, compliance, BitLocker and admin access from a compliant device](Notes/Runbooks/RB-010-Microsoft_intune_license_and_platform_setup_and_utilisation.md)
+- [RB-011: Autopilot hardware hash import, dynamic device group, user-driven Entra join and MFA on join](Notes/Runbooks/RB-011-Autopilot_enrollment.md)
 
 ## Knowledge-base articles
 
