@@ -11,7 +11,7 @@ A hybrid IT support lab: on-premises Active Directory synced to a Microsoft Entr
 | CL01 | Windows 11 Enterprise: DHCP client, joined to `chronos.lab`, Microsoft Entra hybrid joined and enrolled in Intune by GPO |
 | OSTICKET01 | Ubuntu Server 24.04: Apache, MariaDB, PHP 8.4, osTicket v1.18.4, `10.20.0.5`, reachable at `osticket.chronos.lab` |
 | Domain | `chronos.lab` |
-| Entra tenant | Hybrid sync (Password Hash Sync) from `OU=Chronos`; Entra ID P2 trial; Conditional Access baseline (MFA for all users and admins, legacy authentication blocked); SSPR with password writeback; PIM (just-in-time admin roles); Identity Protection risk policies; Intune (Business Premium): compliance policy, BitLocker, compliant device required for admin roles, Autopilot user-driven Entra join, MFA required to register or join devices |
+| Entra tenant | Hybrid sync (Password Hash Sync) from `OU=Chronos`; Entra ID P2 trial; Conditional Access baseline (MFA for all users and admins, legacy authentication blocked); SSPR with password writeback; PIM (just-in-time admin roles); Identity Protection risk policies; Intune (Business Premium): compliance policy, BitLocker, compliant device required for admin roles, Autopilot user-driven Entra join, MFA required to register or join devices; Exchange Online with group-based licensing by OU (dynamic group) and app-only certificate access from DC01 |
 
 - [IP plan and topology](Design/ip-plan-and-topology.md)
 - [OU design](Design/OU-Design.md)
@@ -40,6 +40,7 @@ A hybrid IT support lab: on-premises Active Directory synced to a Microsoft Entr
 - [RB-009: Break-glass, P2 licensing, Conditional Access, SSPR with writeback, PIM and Identity Protection](Notes/Runbooks/RB-009-Entra_for_people_MFA_CA.md)
 - [RB-010: Intune licensing, hybrid join, auto-enrollment, compliance, BitLocker and admin access from a compliant device](Notes/Runbooks/RB-010-Microsoft_intune_license_and_platform_setup_and_utilisation.md)
 - [RB-011: Autopilot hardware hash import, dynamic device group, user-driven Entra join and MFA on join](Notes/Runbooks/RB-011-Autopilot_enrollment.md)
+- [RB-012: Group-based licensing by OU, shared mailboxes for leavers and app-only Exchange from DC01](Notes/Runbooks/RB-012-Group_Based_Licensing_through_scripts.md)
 
 ## Knowledge-base articles
 
@@ -56,7 +57,7 @@ A hybrid IT support lab: on-premises Active Directory synced to a Microsoft Entr
 
 - [chronos-roles.psd1](Notes/Scripts/chronos-roles.psd1): departments, their birthright groups and user OUs; read by every script
 - [New-ChronosADUser.ps1](Notes/Scripts/New-ChronosADUser.ps1): joiner (creates the user in the department OU, sets the UPN, adds the birthright groups, syncs)
-- [Disable-ChronosUser.ps1](Notes/Scripts/Disable-ChronosUser.ps1): leaver (disables, resets the password, records and removes groups, moves to Leavers, syncs, revokes Entra sessions through Graph, logs the ticket)
+- [Disable-ChronosUser.ps1](Notes/Scripts/Disable-ChronosUser.ps1): leaver (converts the mailbox to shared and waits for the conversion, then disables, resets the password, records and removes groups, moves to Leavers, syncs, revokes Entra sessions through Graph in a separate PowerShell process, logs the ticket)
 - [Move-ChronosADUser.ps1](Notes/Scripts/Move-ChronosADUser.ps1): mover (moves requested access into a time-bound shadow group, swaps birthright groups, moves the OU, syncs, revokes sessions, logs BEFORE/AFTER)
 - [Remove-ExpiredShadowGroups.ps1](Notes/Scripts/Remove-ExpiredShadowGroups.ps1): daily cleanup of expired shadow groups, run by a gMSA scoped to the Transition OU
 - [Test-StaleShadowGroups.ps1](Notes/Scripts/Test-StaleShadowGroups.ps1): daily check that writes a warning to the Application log for any expired or invalidly dated shadow group
