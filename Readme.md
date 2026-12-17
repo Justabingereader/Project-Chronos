@@ -24,7 +24,7 @@ A hybrid IT support lab: on-premises Active Directory synced to a Microsoft Entr
 | 1 | Tenant, hybrid sync, joiner/mover/leaver | Done |
 | 2 | Entra for people: MFA, Conditional Access, SSPR, PIM, Identity Protection | Done |
 | 3 | Intune on a hybrid-joined VM and an Entra-joined laptop | Done |
-| 4 | Microsoft 365 admin basics | In progress |
+| 4 | Microsoft 365 admin | In progress |
 | — | Blind fault drills | Run throughout |
 
 ## Runbooks
