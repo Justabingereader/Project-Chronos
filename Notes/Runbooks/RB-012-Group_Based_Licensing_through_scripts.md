@@ -6,6 +6,8 @@ A dynamic user group that licenses users by their on-prem OU, a leaver flow that
 
 The build started with the design flow of the script. The existing licensing group, `LIC-EntraP2`, is a cloud group, so DC01 couldn't reach it, and a new query was needed to enable the flow. That group was already licensing an existing set of users, and attaching two different licences to the same dynamic group doesn't give the flexibility required at scale.
 
+![Before: User 01's licences inherited from LIC-EntraP2 (URL and account redacted)](images/rb-012-lic-entrap2-inherited-before.png)
+
 So I created a new dynamic user group, `GroupLicense-Management`, with this rule. It hardcodes the target paths:
 
 ```
@@ -27,6 +29,14 @@ I chose this attribute because the existing joiner script assigns a new user to 
 I activated the Global Administrator role under PIM in the RDP session on the compliant device, which satisfies the policy requiring a compliant device for admin roles. Then in the **Microsoft 365 admin center → Billing → Licenses → Microsoft 365 Business Premium → Assign licenses**, I assigned the Business Premium licence to the `GroupLicense-Management` dynamic user group.
 
 ![Assigning Business Premium to GroupLicense-Management (URL redacted)](images/rb-012-assign-bp-to-group.png)
+
+## Removing Business Premium from LIC-EntraP2
+
+With both groups assigning Business Premium, users got the licence through two paths. I removed Business Premium from `LIC-EntraP2`, so that group now assigns Entra ID P2 only and Business Premium comes from `GroupLicense-Management` alone (5 of 25 assigned).
+
+![LIC-EntraP2 now assigns Entra ID P2 only (URL and account redacted)](images/rb-012-lic-entrap2-p2-only.png)
+
+![Business Premium: 5/25 assigned (URL redacted)](images/rb-012-bp-5-of-25.png)
 
 ## Leaver order: shared mailbox before disable
 
@@ -54,11 +64,19 @@ Get-Mailbox jane.smith@<domain> | Select RecipientTypeDetails
 
 It returned `SharedMailbox`, and I confirmed the same in the Exchange admin center.
 
+The first attempt to connect failed because running scripts was disabled on that machine, so the module couldn't load. Setting `Set-ExecutionPolicy RemoteSigned -Scope CurrentUser` fixed it.
+
+![Connect-ExchangeOnline fails until the execution policy allows the module to load (paths and UPN redacted)](images/rb-012-exo-module-blocked.png)
+
 ![Get-Mailbox returns SharedMailbox for Jane Smith (domain redacted)](images/rb-012-rdp-jane-shared.png)
 
 Then I ran the leaver script on `jane.smith`. Entra → Users showed her as disabled, while Exchange Online still kept her as a SharedMailbox.
 
 ![After the leaver: Jane Smith is a SharedMailbox (email addresses redacted)](images/rb-012-leaver-jane-shared-eac.png)
+
+Her licence assignments were gone as well, since the leaver moves her out of the licensed OUs.
+
+![After the leaver: Jane Smith has no licence assignments (URL and account redacted)](images/rb-012-leaver-jane-no-licence.png)
 
 ## App-only Exchange access from DC01
 
@@ -112,9 +130,13 @@ I also found that Exchange and Graph can't run in the same PowerShell session, w
 
 ![Exchange loaded after Graph: IDX12729, the leaver stops before disable](images/rb-012-graph-exo-clash-idx12729.png)
 
+![Graph on its own in a separate session: Revoke-MgUserSignInSession returns True (domain redacted)](images/rb-012-graph-revoke-separate-session.png)
+
 ## End-to-end test
 
 Then I ran the full flow end to end: creating a user through the joiner script, then running the leaver to convert the mailbox to shared, disable the account and revoke the user's current sessions. This validated the full flow.
+
+![Joiner: test users created in the Finance OU (temporary passwords and domain redacted)](images/rb-012-joiner-test-users.png)
 
 ![Leaver run on pipeline.flow: disabled and sessions revoked](images/rb-012-leaver-success-revoked.png)
 

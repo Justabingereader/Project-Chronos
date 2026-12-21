@@ -11,7 +11,7 @@ A hybrid IT support lab: on-premises Active Directory synced to a Microsoft Entr
 | CL01 | Windows 11 Enterprise: DHCP client, joined to `chronos.lab`, Microsoft Entra hybrid joined and enrolled in Intune by GPO |
 | OSTICKET01 | Ubuntu Server 24.04: Apache, MariaDB, PHP 8.4, osTicket v1.18.4, `10.20.0.5`, reachable at `osticket.chronos.lab` |
 | Domain | `chronos.lab` |
-| Entra tenant | Hybrid sync (Password Hash Sync) from `OU=Chronos`; Entra ID P2 trial; Conditional Access baseline (MFA for all users and admins, legacy authentication blocked); SSPR with password writeback; PIM (just-in-time admin roles); Identity Protection risk policies; Intune (Business Premium): compliance policy, BitLocker, compliant device required for admin roles, Autopilot user-driven Entra join, MFA required to register or join devices; Exchange Online with group-based licensing by OU (dynamic group) and app-only certificate access from DC01 |
+| Entra tenant | Hybrid sync (Password Hash Sync) from `OU=Chronos`; Entra ID P2 trial; Conditional Access baseline (MFA for all users and admins, legacy authentication blocked); SSPR with password writeback; PIM (just-in-time admin roles); Identity Protection risk policies; Intune (Business Premium): compliance policy, BitLocker, compliant device required for admin roles, Autopilot user-driven Entra join, MFA required to register or join devices; Exchange Online with group-based licensing by OU (dynamic group), app-only certificate access from DC01, a shared mailbox with Full Access and Send As, a distribution group and an outbound disclaimer transport rule |
 
 - [IP plan and topology](Design/ip-plan-and-topology.md)
 - [OU design](Design/OU-Design.md)
@@ -41,6 +41,7 @@ A hybrid IT support lab: on-premises Active Directory synced to a Microsoft Entr
 - [RB-010: Intune licensing, hybrid join, auto-enrollment, compliance, BitLocker and admin access from a compliant device](Notes/Runbooks/RB-010-Microsoft_intune_license_and_platform_setup_and_utilisation.md)
 - [RB-011: Autopilot hardware hash import, dynamic device group, user-driven Entra join and MFA on join](Notes/Runbooks/RB-011-Autopilot_enrollment.md)
 - [RB-012: Group-based licensing by OU, shared mailboxes for leavers and app-only Exchange from DC01](Notes/Runbooks/RB-012-Group_Based_Licensing_through_scripts.md)
+- [RB-013: Shared mailbox permissions, distribution groups, mail flow rules and message trace](Notes/Runbooks/RB-013-M365_admin_sharedmailbox_distributionflow_messagetrace_and_mailflow.md)
 
 ## Knowledge-base articles
 
