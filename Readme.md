@@ -53,6 +53,7 @@ A hybrid IT support lab: on-premises Active Directory synced to a Microsoft Entr
 - [KB-006: New user in AD can't sign in to Microsoft 365 (blind fault drill 01)](Notes/KBArticles/KB-006-New_user_with_AD_access_unable_to_sign_in_to_Microsoft365.md)
 - [KB-007: Existing user gets SSPR_0029 on self-service password reset (blind fault drill 02)](Notes/KBArticles/KB-007-Existing_user-receiving_SSPR_0029_on_self_service_password_reset.md)
 - [KB-008: Hybrid-joined device won't auto-enroll in Intune (event 76)](Notes/KBArticles/KB-008-Failure_in_user_enrollment_after_hybrid_join.md)
+- [KB-009: Email to a distribution group bounces with 550 5.7.124 (blind fault drill)](Notes/KBArticles/KB-009-User_reports_email_bounce_on_message_to_DG.md)
 
 ## Scripts
 
