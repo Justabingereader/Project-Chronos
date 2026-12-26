@@ -11,7 +11,7 @@ A hybrid IT support lab: on-premises Active Directory synced to a Microsoft Entr
 | CL01 | Windows 11 Enterprise: DHCP client, joined to `chronos.lab`, Microsoft Entra hybrid joined and enrolled in Intune by GPO |
 | OSTICKET01 | Ubuntu Server 24.04: Apache, MariaDB, PHP 8.4, osTicket v1.18.4, `10.20.0.5`, reachable at `osticket.chronos.lab` |
 | Domain | `chronos.lab` |
-| Entra tenant | Hybrid sync (Password Hash Sync) from `OU=Chronos`; Entra ID P2 trial; Conditional Access baseline (MFA for all users and admins, legacy authentication blocked); SSPR with password writeback; PIM (just-in-time admin roles); Identity Protection risk policies; Intune (Business Premium): compliance policy, BitLocker, compliant device required for admin roles, Autopilot user-driven Entra join, MFA required to register or join devices; Exchange Online with group-based licensing by OU (dynamic group), app-only certificate access from DC01, a shared mailbox with Full Access and Send As, a distribution group and an outbound disclaimer transport rule |
+| Entra tenant | Hybrid sync (Password Hash Sync) from `OU=Chronos`; Entra ID P2 trial; Conditional Access baseline (MFA for all users and admins, legacy authentication blocked); SSPR with password writeback; PIM (just-in-time admin roles); Identity Protection risk policies; Intune (Business Premium): compliance policy, BitLocker, compliant device required for admin roles, Autopilot user-driven Entra join, MFA required to register or join devices; Exchange Online with group-based licensing by OU (dynamic group), app-only certificate access from DC01, a shared mailbox with Full Access and Send As, a distribution group and an outbound disclaimer transport rule; SharePoint Online team site with organisation and site level sharing controls, connected to Teams |
 
 - [IP plan and topology](Design/ip-plan-and-topology.md)
 - [OU design](Design/OU-Design.md)
@@ -24,7 +24,7 @@ A hybrid IT support lab: on-premises Active Directory synced to a Microsoft Entr
 | 1 | Tenant, hybrid sync, joiner/mover/leaver | Done |
 | 2 | Entra for people: MFA, Conditional Access, SSPR, PIM, Identity Protection | Done |
 | 3 | Intune on a hybrid-joined VM and an Entra-joined laptop | Done |
-| 4 | Microsoft 365 admin: group-based licensing, Exchange Online (shared mailboxes, distribution groups, mail flow rules, message trace) | Done |
+| 4 | Microsoft 365 admin: group-based licensing, Exchange Online (shared mailboxes, distribution groups, mail flow rules, message trace), SharePoint, OneDrive and Teams (permissions, external sharing, recovery) | Done |
 | — | Blind fault drills | Run throughout |
 
 ## Runbooks
@@ -42,6 +42,7 @@ A hybrid IT support lab: on-premises Active Directory synced to a Microsoft Entr
 - [RB-011: Autopilot hardware hash import, dynamic device group, user-driven Entra join and MFA on join](Notes/Runbooks/RB-011-Autopilot_enrollment.md)
 - [RB-012: Group-based licensing by OU, shared mailboxes for leavers and app-only Exchange from DC01](Notes/Runbooks/RB-012-Group_Based_Licensing_through_scripts.md)
 - [RB-013: Shared mailbox permissions, distribution groups, mail flow rules and message trace](Notes/Runbooks/RB-013-M365_admin_sharedmailbox_distributionflow_messagetrace_and_mailflow.md)
+- [RB-014: SharePoint permissions, external sharing, file recovery, a leaver's OneDrive and Teams file storage](Notes/Runbooks/RB-014-M365_sharepoint_teams_onedrive.md)
 
 ## Knowledge-base articles
 
@@ -54,6 +55,7 @@ A hybrid IT support lab: on-premises Active Directory synced to a Microsoft Entr
 - [KB-007: Existing user gets SSPR_0029 on self-service password reset (blind fault drill 02)](Notes/KBArticles/KB-007-Existing_user-receiving_SSPR_0029_on_self_service_password_reset.md)
 - [KB-008: Hybrid-joined device won't auto-enroll in Intune (event 76)](Notes/KBArticles/KB-008-Failure_in_user_enrollment_after_hybrid_join.md)
 - [KB-009: Email to a distribution group bounces with 550 5.7.124 (blind fault drill)](Notes/KBArticles/KB-009-User_reports_email_bounce_on_message_to_DG.md)
+- [KB-010: External sharing blocked on one SharePoint site (blind fault drill)](Notes/KBArticles/KB-010-User_cannot_share_files_in_sharepoint.md)
 
 ## Scripts
 
